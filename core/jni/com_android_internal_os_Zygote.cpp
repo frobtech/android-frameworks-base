@@ -2546,6 +2546,13 @@ pid_t zygote::ForkCommon(JNIEnv* env, bool is_system_server,
     }
   }
 
+#if defined(__BIONIC__)
+  // Close the dynamic linker's current slabs for PT_DLS data to further
+  // allocation, so that libraries the child loads get slabs of their own
+  // instead of dirtying pages it shares with the zygote.
+  android_seal_dls();
+#endif
+
   pid_t pid = fork();
 
   if (pid == 0) {
